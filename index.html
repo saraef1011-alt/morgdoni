@@ -440,6 +440,7 @@ body.morgdoni-in-game #gamePanel{display:block!important;visibility:visible!impo
         <div class="room-chip">🃏 <b id="deckCountVisual">—</b></div>
       </div>
       <div class="status-bar glossy-status">📊 <span id="statusText">در حال اتصال...</span></div>
+      <div id="morgdoniMissionBar" class="morgdoni-mission-bar" style="display:none;" dir="rtl"></div>
 
       <div class="game-board">
         <div class="wood-glow"></div>
@@ -971,6 +972,7 @@ function forceMorgdoniGameView() {
         if(!stats){stats=document.createElement('div');stats.id='morgdoniProfileProgress';stats.className='morgdoni-profile-progress';widget.insertAdjacentElement('afterend',stats)}
         const rating=Number(myProfile.rating)||1000,league=myProfile.league||'برنز',coins=Number(myProfile.coins)||0,m=myProfile.dailyMission;
         stats.innerHTML='<div class="mgp-top">🏆 لیگ '+escapeHtml(league)+' <b>'+rating+' امتیاز</b>　🪙 '+coins+'</div>'+(m?'<div class="mgp-mission">🎯 مأموریت روزانه: '+escapeHtml(m.title)+' <b>'+m.progress+'/'+m.goal+'</b>'+(m.claimed?'　✅ جایزهٔ '+m.reward+' سکه دریافت شد!':'　🎁 '+m.reward+' سکه')+'</div>':'');
+        const missionBar=document.getElementById('morgdoniMissionBar');if(missionBar){missionBar.style.display='block';missionBar.innerHTML='<span>🏆 '+escapeHtml(league)+' • '+rating+' امتیاز</span>　<span>🪙 '+coins+'</span>'+(m?'　<span>🎯 '+escapeHtml(m.title)+' '+m.progress+'/'+m.goal+(m.claimed?' ✅':'')+'</span>':'')}
         const nameInput = document.getElementById('playerName');
         if (nameInput && !nameInput.value.trim()) nameInput.value = myProfile.username;
     }
@@ -2663,5 +2665,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div id="morgdoniVictory" role="dialog" aria-modal="true" dir="rtl"><div class="mgv-card"><div class="mgv-trophy">🏆</div><h2 id="morgdoniVictoryTitle">پیروزی!</h2><p id="morgdoniVictoryText">تبریک! تو برندهٔ مرغ‌دونی شدی 🐣</p><button id="morgdoniVictoryClose" type="button">ادامه</button></div></div>
 <script id="morgdoni-victory-script">
 (function(){const overlay=document.getElementById('morgdoniVictory'),title=document.getElementById('morgdoniVictoryTitle'),body=document.getElementById('morgdoniVictoryText');let seen='';function close(){overlay.style.display='none';document.querySelectorAll('.mgv-confetti').forEach(x=>x.remove())}document.getElementById('morgdoniVictoryClose').onclick=close;function celebrate(state){if(!state?.winner){seen='';return}const key=state.winner;if(key===seen)return;seen=key;const win=state.players?.find(p=>p.id===state.winner),mine=window.__MORG_SOCKET__?.id||window.socket?.id,isMe=win?.accountId&&win.accountId===window.morgdoniProfileAccountId;title.textContent=isMe?'بردی! 🏆':'بازی تمام شد';body.textContent=(win?.name||'بازیکن')+(isMe?'، آفرین! ۳ جوجه جمع کردی!':' برندهٔ این دور شد.')+' 🐣';overlay.style.display='flex';const emojis=['🎉','✨','🐣','⭐','🥚'];for(let i=0;i<32;i++){const e=document.createElement('span');e.className='mgv-confetti';e.textContent=emojis[Math.floor(Math.random()*emojis.length)];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.7+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}}const s=window.__MORG_SOCKET__||window.socket;if(s?.on)s.on('gameState',celebrate)})();
-</script></body>
+</script><style id="morgdoni-active-mission-style">.morgdoni-mission-bar{position:relative;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:5px 10px;margin:6px auto 10px;padding:8px 12px;width:fit-content;max-width:calc(100% - 24px);box-sizing:border-box;border:1px solid #e8c66c;border-radius:12px;background:linear-gradient(120deg,#fff8df,#fff0c2);color:#67450c;font:800 12px/1.7 system-ui,sans-serif;box-shadow:0 3px 0 #c6a14b}.morgdoni-mission-bar span{white-space:normal}@media(max-width:600px){.morgdoni-mission-bar{font-size:11px;padding:6px 9px;margin:4px auto 7px}}</style></body>
 </html>
