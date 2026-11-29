@@ -967,10 +967,12 @@ function forceMorgdoniGameView() {
         widget.style.display = 'flex';
         document.getElementById('profileAvatarDisplay').innerHTML = renderAvatar(myProfile.avatar);
         document.getElementById('profileNameDisplay').innerText = myProfile.username;
+        let stats=document.getElementById('morgdoniProfileProgress');
+        if(!stats){stats=document.createElement('div');stats.id='morgdoniProfileProgress';stats.className='morgdoni-profile-progress';widget.insertAdjacentElement('afterend',stats)}
+        const rating=Number(myProfile.rating)||1000,league=myProfile.league||'برنز',coins=Number(myProfile.coins)||0,m=myProfile.dailyMission;
+        stats.innerHTML='<div class="mgp-top">🏆 لیگ '+escapeHtml(league)+' <b>'+rating+' امتیاز</b>　🪙 '+coins+'</div>'+(m?'<div class="mgp-mission">🎯 مأموریت روزانه: '+escapeHtml(m.title)+' <b>'+m.progress+'/'+m.goal+'</b>'+(m.claimed?'　✅ جایزهٔ '+m.reward+' سکه دریافت شد!':'　🎁 '+m.reward+' سکه')+'</div>':'');
         const nameInput = document.getElementById('playerName');
-        if (nameInput && !nameInput.value.trim()) {
-            nameInput.value = myProfile.username;
-        }
+        if (nameInput && !nameInput.value.trim()) nameInput.value = myProfile.username;
     }
 
     // ===== ساخت/ویرایش پروفایل =====
@@ -2640,5 +2642,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  function showBotMove(data){if(!data||!data.text)return;if(!toast){toast=document.createElement('div');toast.className='morgdoni-bot-move-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}clearTimeout(timer);toast.innerHTML='🤖 <b>حرکت ربات</b><div>'+String(data.text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div><small>این پیام ۳ ثانیه نمایش داده می‌شود</small>';toast.style.display='block';timer=setTimeout(()=>{if(toast)toast.style.display='none'},3000)}
  const s=window.__MORG_SOCKET__||window.socket;if(s&&s.on)s.on('botMoveNotice',showBotMove);
 })();
+</script><style id="morgdoni-profile-mission-style">
+.morgdoni-profile-progress{width:100%;flex-basis:100%;text-align:right;background:#fff8df;border:1px solid #e8c66c;border-radius:12px;padding:9px 12px;color:#67450c;font-size:12px;line-height:1.8;margin:4px 0 8px;box-sizing:border-box}
+.morgdoni-profile-progress .mgp-top{font-weight:900}.morgdoni-profile-progress .mgp-top b{color:#7c3aed}.morgdoni-profile-progress .mgp-mission{border-top:1px dashed #d9b866;margin-top:4px;padding-top:4px}
+</style>
+<style id="morgdoni-victory-style">
+#morgdoniVictory{position:fixed;inset:0;z-index:1000010;display:none;align-items:center;justify-content:center;padding:16px;background:#120a28d9;backdrop-filter:blur(7px)}
+#morgdoniVictory .mgv-card{width:min(480px,100%);text-align:center;padding:30px 20px;border-radius:28px;border:2px solid #facc15;background:radial-gradient(circle at top,#fff7cc,#fff 70%);color:#542d06;box-shadow:0 20px 90px #0008;animation:mgvPop .35s cubic-bezier(.2,1.4,.4,1)}
+#morgdoniVictory .mgv-trophy{font-size:76px;animation:mgvBounce 1s ease-in-out infinite alternate}
+#morgdoniVictory h2{font-size:clamp(25px,6vw,36px);margin:8px 0}
+#morgdoniVictory p{font-size:17px;line-height:1.8;margin:8px 0 18px}
+#morgdoniVictory button{border:0;border-radius:14px;padding:12px 25px;background:#7c3aed;color:white;font-weight:900;font-size:16px;cursor:pointer}
+@keyframes mgvPop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes mgvBounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-8px) rotate(5deg)}}
+.mgv-confetti{position:fixed;top:-20px;z-index:1000011;font-size:22px;pointer-events:none;animation:mgvFall 2.8s linear forwards}
+@keyframes mgvFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#morgdoniVictory .mgv-trophy,.mgv-confetti{animation:none}}
+</style>
+<div id="morgdoniVictory" role="dialog" aria-modal="true" dir="rtl"><div class="mgv-card"><div class="mgv-trophy">🏆</div><h2 id="morgdoniVictoryTitle">پیروزی!</h2><p id="morgdoniVictoryText">تبریک! تو برندهٔ مرغ‌دونی شدی 🐣</p><button id="morgdoniVictoryClose" type="button">ادامه</button></div></div>
+<script id="morgdoni-victory-script">
+(function(){const overlay=document.getElementById('morgdoniVictory'),title=document.getElementById('morgdoniVictoryTitle'),body=document.getElementById('morgdoniVictoryText');let seen='';function close(){overlay.style.display='none';document.querySelectorAll('.mgv-confetti').forEach(x=>x.remove())}document.getElementById('morgdoniVictoryClose').onclick=close;function celebrate(state){if(!state?.winner)return;const key=(state.roomId||'')+':'+state.winner;if(key===seen)return;seen=key;const win=state.players?.find(p=>p.id===state.winner),mine=window.__MORG_SOCKET__?.id||window.socket?.id,isMe=win?.accountId&&win.accountId===window.morgdoniProfileAccountId;title.textContent=isMe?'بردی! 🏆':'بازی تمام شد';body.textContent=(win?.name||'بازیکن')+(isMe?'، آفرین! ۳ جوجه جمع کردی!':' برندهٔ این دور شد.')+' 🐣';overlay.style.display='flex';const emojis=['🎉','✨','🐣','⭐','🥚'];for(let i=0;i<32;i++){const e=document.createElement('span');e.className='mgv-confetti';e.textContent=emojis[Math.floor(Math.random()*emojis.length)];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.7+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}}const s=window.__MORG_SOCKET__||window.socket;if(s?.on)s.on('gameState',celebrate)})();
 </script></body>
 </html>
