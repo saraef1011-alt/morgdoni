@@ -126,7 +126,7 @@ export default {
     const type=response.headers.get('content-type')||'';
     if(u.pathname==='/'||u.pathname==='/index.html'||type.includes('text/html')){
       let html=await response.text();
-      if(!/morgdoni-card-fix\.js/i.test(html))html=html.replace(/<\/body>/i,'<script src="/morgdoni-card-fix.js?v=final"></script><script src="/morgdoni-epic-pack.js?v=epic1"></script></body>');
+      if(!/morgdoni-card-fix\.js/i.test(html))html=html.replace(/<\/body>/i,'<script src="/morgdoni-card-fix.js?v=final"></script></body>');
       if(!/socket\.io\/socket\.io\.js/i.test(html))html=html.replace(/<\/head>/i,'<script src="/socket.io/socket.io.js"></script></head>');
       return new Response(html,{status:response.status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
     }
